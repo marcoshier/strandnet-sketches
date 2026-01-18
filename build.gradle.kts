@@ -17,10 +17,19 @@ dependencies {
     implementation(openrndr.dialogs)
     implementation(openrndr.orextensions)
 
+    implementation(libs.orsl.shader.generator)
+    implementation(libs.orsl.extension.noise)
+
+    implementation(libs.koin.core)
+
+
     implementation(openrndr.ffmpeg)
     implementation(orx.bundles.basic)
+    implementation(orx.parameters)
+    implementation(orx.kdtree)
     implementation(orx.olive)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.cbor)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.slf4j.api)
