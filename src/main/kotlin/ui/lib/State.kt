@@ -1,6 +1,7 @@
 package ui.lib
 
 import lib.Snapshot
+import lib.Viz
 import lib.findClosest
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -33,5 +34,16 @@ class State: KoinComponent {
         }
 
     val viewChanged = Event<View>("view-changed")
+
+
+    var viz: Int = 0
+        set(value) {
+            if (field != value) {
+                field = value
+                vizChanged.trigger(value)
+            }
+        }
+
+    val vizChanged = Event<Int>("viz-changed")
 
 }

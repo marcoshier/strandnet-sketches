@@ -1,4 +1,3 @@
-import lib.vizSketch
 import org.openrndr.application
 
 fun main() = application {
@@ -6,8 +5,6 @@ fun main() = application {
         width = 1080
         height = 1080
     }
-
-    vizSketch()
 
     program {
 

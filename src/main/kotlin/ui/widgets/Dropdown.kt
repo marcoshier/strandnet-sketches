@@ -11,8 +11,6 @@ import org.openrndr.draw.loadFont
 import org.openrndr.extra.textwriter.writer
 import org.openrndr.math.Vector2
 import org.openrndr.shape.Rectangle
-import ui.lib.DataModel
-import ui.lib.State
 import kotlin.getValue
 
 
@@ -21,13 +19,12 @@ class Dropdown<T>(
     val entries: () -> List<T>,
     val label: (T) -> String,
     val current: () -> Int,
+    val onSelection: (Int) -> Unit,
     manualDraw: Boolean = false
 ): KoinComponent, UIElementImpl() {
     val uiManager by inject<UIManager>()
     val program by inject<Program>()
     val drawer by inject<Drawer>()
-    val data by inject<DataModel>()
-    val state by inject<State>()
 
     var open = false
 
@@ -42,7 +39,7 @@ class Dropdown<T>(
         buttonUp.listen {
             if (open) {
                 val idx = findTarget(it.position)
-                state.asset = idx
+                onSelection(idx)
             }
             open = !open
         }
@@ -53,20 +50,10 @@ class Dropdown<T>(
     fun findTarget(pos: Vector2): Int {
         val y = pos.y - actionBounds.y
         val t = y / actionBounds.height
-        return (t * state.snapshot.assets.size).toInt()
+        return (t * entries().size).toInt()
     }
 
     override fun draw() {
-
-
-        drawer.fill = ColorRGBa.WHITE.opacify(0.5)
-        drawer.fontMap = program.loadFont("data/fonts/default.otf", 12.0, contentScale = 2.0)
-        drawer.writer {
-            box = Rectangle(0.0, 0.0, 60.0, bounds.height)
-            horizontalAlign = 0.5
-            verticalAlign = 0.5
-            text("ASSET")
-        }
 
         val list = entries()
         val current = current()

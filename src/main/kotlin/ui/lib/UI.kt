@@ -15,20 +15,21 @@ import org.openrndr.shape.Rectangle
 import kotlin.random.Random
 
 interface UIElement: MouseEvents {
-    val zOrder: Int
+    val zIndex: Int
     val actionBounds: Rectangle
     val visible: Boolean
     val clicked: Event<MouseEvent>
     val doubleClicked: Event<MouseEvent>
 
     var manualDrawing: Boolean
+    var focused: Boolean
 
-    fun draw() {}
+    fun draw() {} // not so nice that this is in UI tbh. should make a DrawManager too
 }
 
 open class UIElementImpl : UIElement {
 
-    override var zOrder = 0
+    override var zIndex = 0
     override var actionBounds = Rectangle(0.0, 0.0, 100.0, 100.0)
     override var visible = true
 
@@ -49,6 +50,7 @@ open class UIElementImpl : UIElement {
     override val scrolled: Event<MouseEvent> = Event("ui-element-scrolled")
 
     override var manualDrawing = false
+    override var focused = false
 
 }
 
@@ -63,6 +65,7 @@ class UIManager(): KoinComponent {
     var activeElement: UIElement? = null
     var dragElement: UIElement? = null
     var postDragElement: UIElement? = null
+    var keyboardInputElement: UIElement? = null
 
     var lastMousePosition = Vector2(0.0, 0.0)
     private var velocity = Vector2(0.0, 0.0)
@@ -86,7 +89,7 @@ class UIManager(): KoinComponent {
         mouseEvents.buttonDown.listen { event ->
             lastMousePosition = event.position
             if (!event.propagationCancelled) {
-                for (e in elements.filter { it.visible && event.position in it.actionBounds }.sortedBy { it.zOrder }) {
+                for (e in elements.filter { it.visible && event.position in it.actionBounds }.sortedBy { it.zIndex }) {
                     e.buttonDown.trigger(event)
                     if (event.propagationCancelled) {
                         potentialVelocity = Vector2.ZERO
@@ -173,6 +176,13 @@ class UIManager(): KoinComponent {
         elements.remove(el)
     }
 
+    fun setKeyboardElement(el: UIElement) {
+        keyboardInputElement = el
+
+        for (e in elements) {
+            e.focused = e == keyboardInputElement
+        }
+    }
 
 //    fun update() {
 //        if (System.currentTimeMillis() - lastAction < 2000) {

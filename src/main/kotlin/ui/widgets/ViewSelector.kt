@@ -5,14 +5,8 @@ import org.koin.core.component.inject
 import org.openrndr.Program
 import org.openrndr.color.ColorRGBa
 import org.openrndr.draw.Drawer
-import org.openrndr.draw.isolated
 import org.openrndr.draw.loadFont
-import org.openrndr.extra.composition.Composition
-import org.openrndr.extra.composition.composition
-import org.openrndr.extra.shapes.bounds.bounds
 import org.openrndr.extra.shapes.primitives.grid
-import org.openrndr.extra.shapes.primitives.roundedRectangle
-import org.openrndr.extra.shapes.primitives.toRounded
 import org.openrndr.extra.svg.loadSVG
 import org.openrndr.extra.textwriter.writer
 import org.openrndr.shape.Rectangle
@@ -21,7 +15,7 @@ import ui.lib.State
 import ui.lib.UIElementImpl
 import ui.lib.UIManager
 import ui.lib.View
-import ui.lib.ViewManager
+import java.io.File
 import kotlin.getValue
 
 class ViewSelector: KoinComponent, UIElementImpl() {
@@ -33,58 +27,27 @@ class ViewSelector: KoinComponent, UIElementImpl() {
 
     val bounds = Rectangle(drawer.width / 3.0 * 2.275, 6.0, 180.0, 28.0)
 
-    inner class ViewButton(view: View, val box: Rectangle): UIElementImpl() {
-
-        val icon = loadSVG("data/images/icons/ICON-${view.name}.svg")
-        val shapes = icon.findShapes().map { it.shape }
-
-        var hovered = true
-
-        override fun draw() {
-            hovered = program.mouse.position in box
-
-            drawer.stroke = ColorRGBa.WHITE
-            drawer.fill = if (hovered) ColorRGBa.WHITE else null
-            drawer.roundedRectangle(box.toRounded(1.0))
-
-            drawer.isolated {
-                drawer.translate(box.center)
-                drawer.scale(0.3)
-                drawer.translate(-shapes.bounds.center)
-
-                val color = if (hovered) ColorRGBa.BLACK else ColorRGBa.WHITE
-                drawer.stroke = color
-                drawer.fill = color
-
-                drawer.shapes(shapes)
-            }
-        }
-
-        init {
-            actionBounds = box
-
-            buttonDown.listen {
-                it.cancelPropagation()
-            }
-
-            buttonUp.listen {
-                state.view = view
-            }
-
-            uiManager.register(this)
-        }
-    }
-
     val buttonRects = bounds.grid(3, 1, gutterX = 10.0).flatten()
-
-    val buttons = listOf(
-        ViewButton(View.TEXT, buttonRects[0]),
-        ViewButton(View.PLOT, buttonRects[1]),
-        ViewButton(View.PARTICLES, buttonRects[2]),
-    )
+    val icons = File("data/images/icons")
+        .listFiles()
+        .filter { it.extension == "svg" }
+        .associate { it.nameWithoutExtension.substringAfter("ICON-") to loadSVG(it) }
+        .mapValues { it.value.findShapes().map { it.shape } }
 
     init {
         uiManager.register(this)
+
+        Button("text", buttonRects[0], icons["TEXT"]!!,
+            onClick = { state.view = View.TEXT }
+        )
+
+        Button("plot", buttonRects[1], icons["PLOT"]!!,
+            onClick = { state.view = View.PLOT }
+        )
+
+        Button("particles", buttonRects[2], icons["PARTICLES"]!!,
+            onClick = { state.view = View.PARTICLES }
+        )
     }
 
     override fun draw() {

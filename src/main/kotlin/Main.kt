@@ -1,10 +1,13 @@
 import lib.Asset
+import lib.VizHost
 import ui.lib.UIManager
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import org.openrndr.WindowMultisample
 import org.openrndr.application
 import org.openrndr.color.ColorRGBa
+import org.openrndr.draw.loadFont
+import org.openrndr.extra.textwriter.writer
 import org.openrndr.math.IntVector2
 import org.openrndr.math.Vector2
 import org.openrndr.shape.Rectangle
@@ -35,6 +38,8 @@ fun main() {
                     module {
                         single { this@program }
                         single { drawer }
+                        single { displays }
+                        single { window }
                     },
                     module(createdAtStart = true) {
                         single { DataModel(resolution = 0.01) }
@@ -43,6 +48,7 @@ fun main() {
                     module {
                         single { UIManager() }
                         single { ViewManager() }
+                        single { VizHost() }
                     },
                     module(createdAtStart = true) {
                         single { Timeline() }
@@ -51,7 +57,8 @@ fun main() {
                                 Rectangle(60.0, 0.0, 300.0, 40.0),
                                 { get<State>().snapshot.assets },
                                 { it.name },
-                                { get<State>().asset }
+                                { get<State>().asset },
+                                { get<State>().asset = it }
                             )
                         }
                         single { ViewSelector() }
@@ -77,13 +84,23 @@ fun main() {
                 drawer.stroke = ColorRGBa.WHITE
                 drawer.lineSegment(0.0, 40.0, width * 1.0, 40.0)
 
-                for (el in ui.elements) {
+                drawer.fill = ColorRGBa.WHITE.opacify(0.5)
+                drawer.fontMap = program.loadFont("data/fonts/default.otf", 12.0, contentScale = 2.0)
+                drawer.writer {
+                    box = Rectangle(0.0, 0.0, 60.0, 40.0)
+                    horizontalAlign = 0.5
+                    verticalAlign = 0.5
+                    text("ASSET")
+                }
+
+                koin.get<ViewManager>().draw()
+
+                for (el in ui.elements.sortedBy { it.zIndex }) {
                     if (!el.manualDrawing) {
                         el.draw()
                     }
                 }
 
-                koin.get<ViewManager>().draw()
 
             }
         }

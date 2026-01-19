@@ -6,6 +6,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.openrndr.Program
 import org.openrndr.draw.Drawer
+import org.openrndr.internal.gl3.DisplayGLFW
 import org.openrndr.shape.Rectangle
 import kotlin.getValue
 
@@ -19,6 +20,7 @@ open class ViewImpl(val type: View): KoinComponent {
     val drawer by inject<Drawer>()
     val data by inject<DataModel>()
     val state by inject<State>()
+    val displays by inject<List<DisplayGLFW>>()
 
 
     val bounds = Rectangle(
